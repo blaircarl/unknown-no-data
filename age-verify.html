@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Age Verification | SkyHigh</title>
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+
+    body {
+      height:100vh;
+      background:#0a0a0a; /* fallback color */
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-family:system-ui, sans-serif;
+      padding:1.5rem;
+    }
+
+    /* ── the card ── */
+    .verify-card {
+      position:relative;
+      border-radius:2rem;
+      padding:3.5rem 3rem;
+      max-width:500px;
+      width:100%;
+      text-align:center;
+      box-shadow:0 30px 80px rgba(0,0,0,0.9);
+      overflow:hidden; /* keeps the image inside the rounded corners */
+
+      /* ═══════════════════════════════════════════════════
+         👇 YOUR CARD BACKGROUND IMAGE – change this path
+         ═══════════════════════════════════════════════════ */
+      background-image: url('pictures/background\ 3.jpg');
+      /* 
+         If you renamed the file to 'background-2.jpg', use:
+         background-image: url('pictures/background-2.jpg');
+         
+         If the image is in the same folder as this HTML, use:
+         background-image: url('background-2.jpg');
+      */
+
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+
+    /* ── dark overlay inside the card – makes text readable ── */
+    .verify-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.55); 
+      /* 👆 adjust darkness: 0.4 = lighter, 0.7 = darker */
+      border-radius: 2rem;
+      z-index: 0;
+    }
+
+    /* ── all text sits above the overlay ── */
+    .verify-card > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    .lock-icon { font-size:3.5rem; margin-bottom:0.5rem; }
+    .verify-card h1 { color:#fff; font-size:2rem; font-weight:700; margin-bottom:0.5rem; letter-spacing:-0.02em; }
+    .verify-card .sub { color:#ddd; font-size:1rem; line-height:1.6; margin-bottom:2rem; border-bottom:1px solid rgba(255,255,255,0.08); padding-bottom:1.5rem; }
+    .verify-card .sub span { color:#fff; font-weight:600; }
+
+    .btn-group { display:flex; gap:1rem; justify-content:center; flex-wrap:wrap; }
+    .btn-yes {
+      background:#fff; color:#000; font-weight:600; font-size:1.1rem;
+      padding:0.9rem 3.5rem; border:none; border-radius:60px;
+      cursor:pointer; text-decoration:none; transition:0.25s ease;
+      letter-spacing:0.3px;
+    }
+    .btn-yes:hover { background:#e8e8e8; transform:scale(1.03); }
+
+    .btn-no {
+      background:transparent; color:#ccc; font-weight:500; font-size:1rem;
+      padding:0.9rem 2.5rem; border:1px solid #555; border-radius:60px;
+      cursor:pointer; text-decoration:none; transition:0.25s ease;
+    }
+    .btn-no:hover { background:rgba(139,0,0,0.4); color:#fff; border-color:#8B0000; }
+
+    .footer-verify { margin-top:1.8rem; color:#888; font-size:0.75rem; letter-spacing:0.3px; }
+
+    @media (max-width:480px) {
+      .verify-card { padding:2rem 1.5rem; }
+      .verify-card h1 { font-size:1.5rem; }
+      .btn-yes, .btn-no { width:100%; text-align:center; justify-content:center; }
+    }
+  </style>
+</head>
+<body>
+  <div class="verify-card">
+    <div class="lock-icon">🔞</div>
+    <h1>Are You 18+?</h1>
+    <div class="sub">You must be of legal age to enter <span>SkyHigh</span>.<br />We take age verification seriously.</div>
+    <div class="btn-group">
+      <a href="goods.html" class="btn-yes">Yes</a>
+      <a href="https://www.google.com" class="btn-no">No</a>
+    </div>
+    <div class="footer-verify">Your privacy is respected.</div>
+  </div>
+</body>
+</html>

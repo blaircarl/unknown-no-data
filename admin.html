@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Panel | SkyHigh</title>
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body { font-family:system-ui, sans-serif; background:#0a0a0a; color:#f0f0f0; min-height:100vh; }
+    .admin-header {
+      background:rgba(10,10,10,0.95);
+      backdrop-filter:blur(10px);
+      padding:1rem 2rem;
+      border-bottom:1px solid rgba(255,255,255,0.05);
+      display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem;
+      position:sticky; top:0; z-index:100;
+    }
+    .admin-header .brand { font-size:1.6rem; font-weight:700; color:#FFD700; }
+    .admin-header .brand span { color:#777; font-weight:300; }
+    .admin-header .nav a { color:#aaa; text-decoration:none; margin-left:1.5rem; font-size:0.9rem; transition:0.2s; }
+    .admin-header .nav a:hover { color:#fff; }
+    .admin-header .nav a.logout { color:#ff6b6b; border:1px solid rgba(255,107,107,0.2); padding:0.3rem 1rem; border-radius:30px; cursor:pointer; }
+    .admin-header .nav a.logout:hover { background:rgba(255,107,107,0.1); }
+    .container { max-width:1400px; margin:0 auto; padding:2rem; display:grid; grid-template-columns:1fr 1fr; gap:2rem; }
+    @media (max-width:1024px) { .container { grid-template-columns:1fr; } }
+    .card { background:rgba(255,255,255,0.02); border:1px solid rgba(255,255,255,0.05); border-radius:1rem; padding:1.5rem; }
+    .card h2 { font-size:1.2rem; font-weight:600; margin-bottom:0.5rem; color:#fff; }
+    .card .sub { font-size:0.8rem; color:#666; margin-bottom:1.2rem; border-bottom:1px solid rgba(255,255,255,0.05); padding-bottom:0.8rem; }
+    .form-group { margin-bottom:1rem; }
+    .form-group label { display:block; font-size:0.8rem; font-weight:500; color:#aaa; margin-bottom:0.3rem; }
+    .form-group input, .form-group textarea, .form-group select {
+      width:100%;
+      background:rgba(255,255,255,0.04);
+      border:1px solid rgba(255,255,255,0.06);
+      border-radius:0.6rem;
+      padding:0.7rem 1rem;
+      color:#fff;
+      font-size:0.9rem;
+      font-family:inherit;
+      outline:none;
+      transition:0.2s;
+    }
+    .form-group input:focus, .form-group textarea:focus, .form-group select:focus { border-color:rgba(255,215,0,0.3); }
+    .form-group input[type="file"] { padding:0.5rem; background:transparent; border:1px dashed rgba(255,255,255,0.1); }
+    .form-group input[type="file"]::-webkit-file-upload-button {
+      background:rgba(255,255,255,0.05); border:none; color:#aaa; padding:0.4rem 1rem; border-radius:0.4rem; cursor:pointer;
+    }
+    .btn-primary { background:#FFD700; color:#000; font-weight:600; font-size:0.9rem; padding:0.7rem 2rem; border:none; border-radius:0.6rem; cursor:pointer; transition:0.2s; }
+    .btn-primary:hover { background:#e6c200; }
+    .btn-danger { background:rgba(255,50,50,0.15); color:#ff4444; font-weight:500; font-size:0.8rem; padding:0.3rem 0.8rem; border:1px solid rgba(255,50,50,0.2); border-radius:0.4rem; cursor:pointer; transition:0.2s; text-decoration:none; display:inline-block; }
+    .btn-danger:hover { background:rgba(255,50,50,0.25); }
+    .btn-toggle { background:rgba(255,255,255,0.04); color:#aaa; font-weight:500; font-size:0.75rem; padding:0.25rem 0.8rem; border:1px solid rgba(255,255,255,0.06); border-radius:0.4rem; cursor:pointer; transition:0.2s; text-decoration:none; display:inline-block; }
+    .btn-toggle:hover { background:rgba(255,255,255,0.08); }
+    .product-list, .message-list, .wallet-list { display:flex; flex-direction:column; gap:0.6rem; max-height:500px; overflow-y:auto; }
+    .product-list::-webkit-scrollbar, .message-list::-webkit-scrollbar, .wallet-list::-webkit-scrollbar { width:4px; }
+    .product-list::-webkit-scrollbar-thumb, .message-list::-webkit-scrollbar-thumb, .wallet-list::-webkit-scrollbar-thumb { background:#333; border-radius:10px; }
+    .product-item, .wallet-item { display:flex; align-items:center; gap:1rem; background:rgba(255,255,255,0.02); padding:0.6rem 1rem; border-radius:0.6rem; border:1px solid rgba(255,255,255,0.03); }
+    .product-item .thumb { width:50px; height:50px; border-radius:0.4rem; overflow:hidden; background:#1a1a1a; flex-shrink:0; }
+    .product-item .thumb img { width:100%; height:100%; object-fit:cover; }
+    .product-item .details { flex:1; }
+    .product-item .details .name { font-weight:500; font-size:0.9rem; color:#fff; }
+    .product-item .details .meta { font-size:0.75rem; color:#666; }
+    .product-item .actions { display:flex; gap:0.5rem; flex-wrap:wrap; }
+    .wallet-item .details { flex:1; }
+    .wallet-item .details .network { font-weight:500; font-size:0.9rem; color:#fff; }
+    .wallet-item .details .address { font-size:0.8rem; color:#aaa; font-family:monospace; }
+    .wallet-item .details .crypto { font-size:0.75rem; color:#666; }
+    .wallet-item .actions { display:flex; gap:0.5rem; flex-wrap:wrap; }
+    .message-item { background:rgba(255,255,255,0.02); padding:0.7rem 1rem; border-radius:0.6rem; border:1px solid rgba(255,255,255,0.03); }
+    .message-item .msg-header { display:flex; justify-content:space-between; font-size:0.75rem; color:#666; margin-bottom:0.2rem; }
+    .message-item .msg-header .name { color:#aaa; font-weight:500; }
+    .message-item .msg-body { font-size:0.9rem; color:#d0d0d0; }
+    .reply-form { display:flex; gap:0.5rem; margin-top:0.5rem; flex-wrap:wrap; }
+    .reply-form input { flex:1; min-width:150px; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.06); border-radius:0.4rem; padding:0.4rem 0.8rem; color:#fff; font-size:0.85rem; outline:none; }
+    .reply-form input:focus { border-color:rgba(255,215,0,0.3); }
+    .reply-form button { background:rgba(255,215,0,0.15); color:#FFD700; border:1px solid rgba(255,215,0,0.1); padding:0.4rem 1rem; border-radius:0.4rem; cursor:pointer; font-weight:500; font-size:0.8rem; transition:0.2s; }
+    .reply-form button:hover { background:rgba(255,215,0,0.25); }
+    .empty-state { text-align:center; color:#555; padding:2rem 0; }
+    .badge { display:inline-block; padding:0.15rem 0.6rem; border-radius:30px; font-size:0.65rem; font-weight:600; text-transform:uppercase; }
+    .badge.available { background:rgba(0,200,100,0.2); color:#00c864; }
+    .badge.sold { background:rgba(200,50,50,0.2); color:#ff4444; }
+    .badge.active { background:rgba(0,200,100,0.2); color:#00c864; }
+    .badge.inactive { background:rgba(200,50,50,0.2); color:#ff4444; }
+
+    /* ─── NOTIFICATION BADGE ─── */
+    .notification-badge {
+      background: #ff4444;
+      color: white;
+      border-radius: 50%;
+      padding: 0.2rem 0.6rem;
+      font-size: 0.7rem;
+      font-weight: 700;
+      margin-left: 0.5rem;
+    }
+
+    /* ─── TOAST NOTIFICATION ─── */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: linear-gradient(135deg, #1a1a2a, #0a0a0a);
+      border: 1px solid #FFD700;
+      border-radius: 1rem;
+      padding: 1rem 1.5rem;
+      color: #f0f0f0;
+      z-index: 2000;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.8);
+      animation: slideIn 0.3s ease;
+      max-width: 350px;
+    }
+    .toast .title { font-weight: 700; color: #FFD700; font-size: 0.9rem; }
+    .toast .msg { font-size: 0.85rem; color: #ccc; margin-top: 0.3rem; }
+    .toast .time { font-size: 0.7rem; color: #888; margin-top: 0.3rem; }
+    @keyframes slideIn {
+      from { transform: translateX(100%); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+
+    #loginOverlay {
+      position:fixed; top:0; left:0; right:0; bottom:0;
+      background:rgba(0,0,0,0.85);
+      display:flex; align-items:center; justify-content:center;
+      z-index:999;
+    }
+    .login-box {
+      background:#1a1a1a; padding:3rem; border-radius:2rem; max-width:400px; width:90%;
+      border:1px solid rgba(255,215,0,0.2);
+    }
+    .login-box h1 { color:#FFD700; margin-bottom:0.5rem; }
+    .login-box .sub { color:#888; margin-bottom:1.5rem; }
+    .login-box .form-group { margin-bottom:1.2rem; }
+    .login-box .form-group input { background:#2a2a2a; border-color:#444; }
+    .login-box .error { color:#ff6b6b; margin-bottom:1rem; }
+    .hidden { display:none !important; }
+  </style>
+</head>
+<body>
+
+  <div id="loginOverlay">
+    <div class="login-box">
+      <h1>🔐 Admin</h1>
+      <div class="sub">Enter your credentials</div>
+      <div id="loginError" class="error hidden">Invalid credentials</div>
+      <form id="loginForm">
+        <div class="form-group">
+          <label>Username</label>
+          <input type="text" id="username" required />
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="password" required />
+        </div>
+        <button type="submit" class="btn-primary" style="width:100%;">Login</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="dashboard" class="hidden">
+    <header class="admin-header">
+      <div class="brand">Sky<span>High</span> · Admin</div>
+      <div class="nav">
+        <a href="/goods.html">View Store</a>
+        <a href="/payment.html">View Payment</a>
+        <a id="logoutBtn" class="logout">Logout</a>
+        <span id="unreadBadge" style="display:none; background:#ff4444; color:white; border-radius:50%; padding:0.2rem 0.6rem; font-size:0.7rem; font-weight:700;">0</span>
+      </div>
+    </header>
+
+    <div class="container">
+      <div>
+        <div class="card">
+          <h2>➕ Add New Product</h2>
+          <div class="sub">Upload an image, set name and status (Prices in USD)</div>
+          <form id="addProductForm" enctype="multipart/form-data">
+            <div class="form-group">
+              <label>Product Name *</label>
+              <input type="text" name="productName" required />
+            </div>
+            <div class="form-group">
+              <label>Description</label>
+              <textarea name="description" rows="2"></textarea>
+            </div>
+            <div class="form-group">
+              <label>Price (USD) *</label>
+              <input type="text" name="price" placeholder="e.g. 50.00" required />
+            </div>
+            <div class="form-group">
+              <label>Status</label>
+              <select name="status">
+                <option value="available">Available</option>
+                <option value="sold">Sold Out</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Product Image *</label>
+              <input type="file" name="productImage" accept="image/*" required />
+            </div>
+            <button type="submit" class="btn-primary">Add Product</button>
+          </form>
+        </div>
+
+        <div class="card" style="margin-top:2rem;">
+          <h2>📦 All Products</h2>
+          <div class="sub">Manage availability or delete</div>
+          <div id="productList" class="product-list"></div>
+        </div>
+      </div>
+
+      <div>
+        <div class="card">
+          <h2>🏦 Wallet Addresses</h2>
+          <div class="sub">Add, toggle, or delete payment wallets</div>
+          <form id="addWalletForm">
+            <div class="form-group">
+              <label>Network (e.g., TRC20, BEP20, ERC20)</label>
+              <input type="text" id="walletNetwork" placeholder="e.g. TRC20" required />
+            </div>
+            <div class="form-group">
+              <label>Crypto (e.g., USDT, BTC, ETH)</label>
+              <input type="text" id="walletCrypto" placeholder="e.g. USDT" required />
+            </div>
+            <div class="form-group">
+              <label>Wallet Address</label>
+              <input type="text" id="walletAddress" placeholder="Enter wallet address" required />
+            </div>
+            <button type="submit" class="btn-primary">Add Wallet</button>
+          </form>
+          <div style="margin-top:1.2rem;">
+            <div id="walletList" class="wallet-list"></div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:2rem;">
+          <h2>💬 Customer Messages <span id="unreadCounter" style="display:none; background:#ff4444; color:white; border-radius:50%; padding:0.15rem 0.6rem; font-size:0.7rem; font-weight:700; margin-left:0.5rem;"></span></h2>
+          <div class="sub">Reply to customers – messages auto‑delete after 24h</div>
+          <div id="messageList" class="message-list"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ─── CONFIGURATION ──────────────────────────────────────────────
+    const API_BASE = 'https://skyhigh-4ke5.onrender.com';
+    const UNREAD_KEY = 'skyhigh_last_unread_count';
+
+    function url(path) { return API_BASE + path; }
+
+    // ─── Token Management ───────────────────────────────────────────
+    function getToken() { return localStorage.getItem('skyhigh_token'); }
+    function setToken(token) { localStorage.setItem('skyhigh_token', token); }
+    function removeToken() { localStorage.removeItem('skyhigh_token'); }
+
+    // ─── Toast Notification ──────────────────────────────────────────
+    function showToast(title, message, time) {
+      const existing = document.querySelector('.toast');
+      if (existing) existing.remove();
+      const toast = document.createElement('div');
+      toast.className = 'toast';
+      toast.innerHTML = `
+        <div class="title">${title}</div>
+        <div class="msg">${message}</div>
+        <div class="time">${time || new Date().toLocaleString()}</div>
+      `;
+      document.body.appendChild(toast);
+      setTimeout(() => toast.remove(), 8000);
+    }
+
+    // ─── Login / Logout ──────────────────────────────────────────────
+    async function checkLogin() {
+      const token = getToken();
+      if (!token) { showLogin(); return; }
+      try {
+        const res = await fetch(url('/api/admin/status'), {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        if (res.ok) {
+          showDashboard();
+          loadProducts();
+          loadMessages();
+          loadWallets();
+          startPolling();
+        } else {
+          removeToken();
+          showLogin();
+        }
+      } catch (error) {
+        console.error('Status check error:', error);
+        showLogin();
+      }
+    }
+
+    function showLogin() {
+      document.getElementById('loginOverlay').classList.remove('hidden');
+      document.getElementById('dashboard').classList.add('hidden');
+    }
+    function showDashboard() {
+      document.getElementById('loginOverlay').classList.add('hidden');
+      document.getElementById('dashboard').classList.remove('hidden');
+    }
+
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const username = document.getElementById('username').value;
+      const password = document.getElementById('password').value;
+      try {
+        const res = await fetch(url('/admin/login'), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, password })
+        });
+        const data = await res.json();
+        if (res.ok && data.success) {
+          setToken(data.token);
+          document.getElementById('loginError').classList.add('hidden');
+          checkLogin();
+        } else {
+          document.getElementById('loginError').textContent = '❌ Invalid credentials';
+          document.getElementById('loginError').classList.remove('hidden');
+        }
+      } catch (error) {
+        console.error('Login error:', error);
+        document.getElementById('loginError').textContent = '⚠️ Network error. Check API_BASE URL.';
+        document.getElementById('loginError').classList.remove('hidden');
+      }
+    });
+
+    document.getElementById('logoutBtn').addEventListener('click', async () => {
+      removeToken();
+      showLogin();
+    });
+
+    // ─── API Call Helpers ────────────────────────────────────────────
+    async function apiFetch(endpoint, options = {}) {
+      const token = getToken();
+      const headers = {
+        ...options.headers,
+        'Authorization': token ? `Bearer ${token}` : ''
+      };
+      const res = await fetch(url(endpoint), { ...options, headers });
+      if (res.status === 401 || res.status === 403) {
+        removeToken();
+        showLogin();
+        throw new Error('Unauthorized');
+      }
+      return res;
+    }
+
+    // ─── Products ──────────────────────────────────────────────────────
+    async function loadProducts() {
+      try {
+        const res = await apiFetch('/api/products');
+        const products = await res.json();
+        const container = document.getElementById('productList');
+        if (!products.length) {
+          container.innerHTML = '<div class="empty-state">No products yet. Add one above!</div>';
+          return;
+        }
+        container.innerHTML = products.map(p => `
+          <div class="product-item">
+            <div class="thumb"><img src="${url(p.imagePath)}" alt="${p.name}" /></div>
+            <div class="details">
+              <div class="name">${p.name}</div>
+              <div class="meta">$${p.price} USD · <span class="badge ${p.status}">${p.status}</span></div>
+            </div>
+            <div class="actions">
+              <button onclick="toggleStatus('${p._id}')" class="btn-toggle">
+                ${p.status === 'available' ? 'Mark Sold' : 'Mark Available'}
+              </button>
+              <button onclick="deleteProduct('${p._id}')" class="btn-danger">✕</button>
+            </div>
+          </div>
+        `).join('');
+      } catch (error) { console.error('Error loading products:', error); }
+    }
+
+    async function toggleStatus(id) {
+      if (!confirm('Toggle product status?')) return;
+      try {
+        await apiFetch(`/api/products/${id}/toggle`, { method: 'PATCH' });
+        loadProducts();
+      } catch (error) { console.error('Toggle error:', error); }
+    }
+
+    async function deleteProduct(id) {
+      if (!confirm('Delete this product?')) return;
+      try {
+        await apiFetch(`/api/products/${id}`, { method: 'DELETE' });
+        loadProducts();
+      } catch (error) { console.error('Delete error:', error); }
+    }
+
+    document.getElementById('addProductForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const form = e.target;
+      const formData = new FormData(form);
+      try {
+        const token = getToken();
+        const res = await fetch(url('/api/products'), {
+          method: 'POST',
+          body: formData,
+          headers: { 'Authorization': token ? `Bearer ${token}` : '' }
+        });
+        if (res.ok) { form.reset(); loadProducts(); }
+        else alert('Failed to add product.');
+      } catch (error) { console.error('Add product error:', error); alert('Network error.'); }
+    });
+
+    // ─── Wallets ──────────────────────────────────────────────────────
+    async function loadWallets() {
+      try {
+        const res = await apiFetch('/api/admin/wallets');
+        const wallets = await res.json();
+        const container = document.getElementById('walletList');
+        if (!wallets.length) {
+          container.innerHTML = '<div class="empty-state">No wallets added yet.</div>';
+          return;
+        }
+        container.innerHTML = wallets.map(w => `
+          <div class="wallet-item">
+            <div class="details">
+              <div class="network">${w.network} · ${w.crypto}</div>
+              <div class="address">${w.address}</div>
+              <div class="crypto">Status: <span class="badge ${w.isActive ? 'active' : 'inactive'}">${w.isActive ? 'Active' : 'Inactive'}</span></div>
+            </div>
+            <div class="actions">
+              <button onclick="toggleWallet('${w._id}')" class="btn-toggle">
+                ${w.isActive ? 'Deactivate' : 'Activate'}
+              </button>
+              <button onclick="deleteWallet('${w._id}')" class="btn-danger">✕</button>
+            </div>
+          </div>
+        `).join('');
+      } catch (error) { console.error('Error loading wallets:', error); }
+    }
+
+    async function toggleWallet(id) {
+      if (!confirm('Toggle wallet status?')) return;
+      try {
+        await apiFetch(`/api/admin/wallets/${id}/toggle`, { method: 'PATCH' });
+        loadWallets();
+      } catch (error) { console.error('Toggle wallet error:', error); }
+    }
+
+    async function deleteWallet(id) {
+      if (!confirm('Delete this wallet?')) return;
+      try {
+        await apiFetch(`/api/admin/wallets/${id}`, { method: 'DELETE' });
+        loadWallets();
+      } catch (error) { console.error('Delete wallet error:', error); }
+    }
+
+    document.getElementById('addWalletForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const network = document.getElementById('walletNetwork').value.trim();
+      const crypto = document.getElementById('walletCrypto').value.trim();
+      const address = document.getElementById('walletAddress').value.trim();
+      if (!network || !crypto || !address) { alert('All fields required'); return; }
+      try {
+        const res = await apiFetch('/api/admin/wallets', {
+          method: 'POST',
+          body: JSON.stringify({ network, crypto, address })
+        });
+        if (res.ok) { document.getElementById('addWalletForm').reset(); loadWallets(); }
+        else alert('Failed to add wallet.');
+      } catch (error) { console.error('Add wallet error:', error); alert('Network error.'); }
+    });
+
+    // ─── Messages with Notification ──────────────────────────────────
+    let previousMessageCount = 0;
+    let previousMessages = [];
+
+    async function loadMessages() {
+      try {
+        const res = await fetch(url('/api/messages'));
+        const messages = await res.json();
+        const container = document.getElementById('messageList');
+
+        // Count unread customer messages (not admin replies)
+        const customerMessages = messages.filter(m => !m.isAdminReply);
+        const unreadCount = customerMessages.filter(m => !m.replied).length;
+        const totalCount = customerMessages.length;
+
+        // Update badge
+        const badge = document.getElementById('unreadCounter');
+        if (unreadCount > 0) {
+          badge.style.display = 'inline';
+          badge.textContent = unreadCount;
+        } else {
+          badge.style.display = 'none';
+        }
+
+        // Notification if new customer messages appeared
+        if (previousMessageCount > 0 && totalCount > previousMessageCount) {
+          const newMessages = messages.slice(previousMessages.length);
+          const newCustomer = newMessages.filter(m => !m.isAdminReply);
+          newCustomer.forEach(msg => {
+            showToast(
+              `💬 New message from ${msg.customerName || 'Customer'}`,
+              msg.message.substring(0, 60) + (msg.message.length > 60 ? '...' : ''),
+              new Date(msg.createdAt).toLocaleString()
+            );
+          });
+          // Play a sound or update favicon? Not necessary.
+        }
+
+        // Store current state for next comparison
+        previousMessageCount = totalCount;
+        previousMessages = messages;
+
+        // Render messages
+        if (!messages.length) {
+          container.innerHTML = '<div class="empty-state">No messages yet.</div>';
+          return;
+        }
+        container.innerHTML = messages.map(msg => `
+          <div class="message-item">
+            <div class="msg-header">
+              <span class="name">${msg.isAdminReply ? '🛡️ Admin' : '👤 ' + (msg.customerName || 'Anonymous')}</span>
+              <span>${new Date(msg.createdAt).toLocaleString()}</span>
+            </div>
+            <div class="msg-body">${msg.message}</div>
+            ${!msg.isAdminReply ? `
+              <div class="reply-form">
+                <input type="text" id="reply_${msg._id}" placeholder="Type your reply..." />
+                <button onclick="sendReply('${msg._id}')">Reply</button>
+              </div>
+              ${msg.replied ? '<div style="font-size:0.7rem;color:#666;margin-top:0.2rem;">✅ Replied</div>' : ''}
+            ` : ''}
+          </div>
+        `).join('');
+
+        // Auto-scroll to bottom
+        container.scrollTop = container.scrollHeight;
+      } catch (error) {
+        console.error('Error loading messages:', error);
+        document.getElementById('messageList').innerHTML = '<div class="empty-state">❌ Failed to load messages</div>';
+      }
+    }
+
+    // ─── FIXED Reply Function ──────────────────────────────────────
+    async function sendReply(id) {
+      const input = document.getElementById(`reply_${id}`);
+      const reply = input.value.trim();
+      if (!reply) { alert('Enter a reply'); return; }
+
+      console.log('Sending reply for message:', id);
+      console.log('Reply content:', reply);
+
+      try {
+        const token = getToken();
+        if (!token) { alert('You are not logged in.'); return; }
+
+        const response = await fetch(url(`/api/messages/${id}/reply`), {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify({ reply })
+        });
+
+        const data = await response.json();
+        console.log('Server response:', data);
+
+        if (response.ok) {
+          input.value = '';
+          loadMessages(); // refresh the list
+          showToast('✅ Reply sent', reply.substring(0, 60) + (reply.length > 60 ? '...' : ''));
+        } else {
+          alert('Failed to send reply: ' + (data.error || 'Unknown error'));
+        }
+      } catch (error) {
+        console.error('Error sending reply:', error);
+        alert('Network error. Check API_BASE URL and console.');
+      }
+    }
+
+    // ─── Polling ──────────────────────────────────────────────────────
+    let pollInterval = null;
+
+    function startPolling() {
+      if (pollInterval) clearInterval(pollInterval);
+      pollInterval = setInterval(() => {
+        loadMessages(); // will also check for new messages and notify
+      }, 5000); // check every 5 seconds for responsiveness
+    }
+
+    // ─── Initialise ──────────────────────────────────────────────────
+    checkLogin();
+  </script>
+</body>
+</html>
